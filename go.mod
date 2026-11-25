@@ -3,11 +3,10 @@ module github.com/lczyk/chisel-diff
 go 1.24.0
 
 require (
-	github.com/canonical/chisel v1.2.0
 	github.com/jessevdk/go-flags v1.6.1
-	github.com/klauspost/compress v1.19.2
 	github.com/lczyk/assert v0.7.2
 	github.com/lczyk/chisel-coverage/pkg v0.10.0
+	github.com/lczyk/chisel-diff/pkg v0.0.0-00010101000000-000000000000
 	github.com/lczyk/chisel-proxy/pkg v0.5.0
 	github.com/lczyk/version/go v0.6.0
 	gopkg.in/yaml.v3 v3.0.1
@@ -16,8 +15,12 @@ require (
 require (
 	github.com/ProtonMail/go-crypto v1.4.1 // indirect
 	github.com/blakesmith/ar v0.0.0-20190502131153-809d4375e1fb // indirect
+	github.com/canonical/chisel v1.2.0 // indirect
 	github.com/cloudflare/circl v1.6.2 // indirect
+	github.com/klauspost/compress v1.19.2 // indirect
 	github.com/ulikunitz/xz v0.5.15 // indirect
 	golang.org/x/crypto v0.41.0 // indirect
 	golang.org/x/sys v0.35.0 // indirect
 )
+
+replace github.com/lczyk/chisel-diff/pkg => ./pkg

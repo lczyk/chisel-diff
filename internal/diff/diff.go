@@ -10,6 +10,7 @@ import (
 	"io"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -20,6 +21,7 @@ import (
 
 	"github.com/lczyk/chisel-diff/internal/changes"
 	"github.com/lczyk/chisel-diff/internal/listing"
+	"github.com/lczyk/chisel-diff/pkg/manifest"
 )
 
 // Options configures a run.
@@ -205,7 +207,7 @@ func Run(ctx context.Context, opts Options, plan *changes.Result, archiveDiffers
 					continue
 				}
 				done[pkg] = true
-				if err := changes.AddManifest(dir, pkg); err != nil {
+				if err := manifest.Add(dir, pkg); err != nil {
 					return nil, err
 				}
 			}
@@ -304,13 +306,10 @@ func (r *run) unit(u unit) pool.Unit {
 		Tag:     u,
 	}
 	if r.opts.Origins {
-		pu.With = []string{pkg + "_" + changes.ManifestSlice}
+		pu.With = []string{manifest.With(pkg)}
 	}
 	return pu
 }
-
-// The manifest the slice changes.AddManifest adds has chisel write.
-var manifestFile = changes.ManifestDir + "/manifest.wall"
 
 // What chisel says when it cannot write a manifest at all: for a package
 // whose archive gives no sha256 digest, say.
@@ -331,11 +330,18 @@ func (r *run) done(c pool.Cut) bool {
 		}
 		var origins map[string][]string
 		if r.opts.Origins {
-			if origins, err = listing.Origins(filepath.Join(c.Root, manifestFile)); err != nil {
+			if origins, err = manifest.Origins(c.Root); err != nil {
 				s = Side{Status: Failed, Err: err}
 				break
 			}
-			entries = listing.Without(entries, manifestFile, origins)
+			// What the manifest's slice put in the rootfs is not the
+			// slice's that was asked about.
+			paths := make([]string, len(entries))
+			for i, e := range entries {
+				paths[i] = e.Path
+			}
+			own := manifest.Own(paths, origins)
+			entries = slices.DeleteFunc(entries, func(e listing.Entry) bool { return own[e.Path] })
 		}
 		s = Side{Status: WasCut, Entries: len(entries), Version: c.Result.Version, Ignored: c.Result.Skipped, entries: entries, origins: origins}
 	case errors.As(c.Err, &ce) && (errors.Is(c.Err, cut.ErrNotAvailable) || errors.Is(c.Err, cut.ErrEssentialNotAvailable)):
