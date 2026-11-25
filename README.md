@@ -74,6 +74,14 @@ without packages, every package whose file differs between the two sides is look
 
 `design.md` is the design note the tool was built from.
 
+## library
+
+`pkg/manifest` has chisel say which slices every path of a cut comes from: it gives a package, in a copy of a release, a slice that generates chisel's manifest, and reads the manifest back with chisel's own reader. it knows nothing of diffs, so any tool can use it:
+
+```shell
+go get github.com/lczyk/chisel-diff/pkg
+```
+
 ## build
 
 ```shell
