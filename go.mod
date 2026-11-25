@@ -5,9 +5,9 @@ go 1.24.0
 require (
 	github.com/jessevdk/go-flags v1.6.1
 	github.com/lczyk/assert v0.7.2
-	github.com/lczyk/chisel-coverage/pkg v0.10.0
+	github.com/lczyk/chisel-coverage/pkg v0.11.2
 	github.com/lczyk/chisel-diff/pkg v0.0.0-00010101000000-000000000000
-	github.com/lczyk/chisel-proxy/pkg v0.5.0
+	github.com/lczyk/chisel-proxy/pkg v0.6.0
 	github.com/lczyk/version/go v0.6.0
 	gopkg.in/yaml.v3 v3.0.1
 )
